@@ -47,13 +47,19 @@ final class report {
      * @return array Selected group ID and selectable labels
      */
     public static function group_selection(\cm_info $cm, int $requested): array {
+        global $USER;
+
         $mode = (int)groups_get_activity_groupmode($cm);
+        // The base player does not advertise FEATURE_GROUPS. Apply the course
+        // policy to the report even when Moodle disables groups for the player.
+        if ($mode === NOGROUPS) {
+            $mode = (int)$cm->get_course()->groupmode;
+        }
         $all = $mode !== SEPARATEGROUPS || has_capability('moodle/site:accessallgroups', $cm->context);
         $options = $all ? [0 => get_string('allparticipants')] : [];
-        if ($mode !== NOGROUPS) {
-            foreach (groups_get_activity_allowed_groups($cm) as $group) {
-                $options[$group->id] = format_string($group->name, true, ['context' => $cm->context]);
-            }
+        $member = $all ? 0 : (int)$USER->id;
+        foreach (groups_get_all_groups($cm->course, $member, $cm->groupingid, 'g.*', false, true) as $group) {
+            $options[$group->id] = format_string($group->name, true, ['context' => $cm->context]);
         }
         $selected = $requested === -1 ? array_key_first($options) : $requested;
         if ($selected === null || !array_key_exists($selected, $options)) {
