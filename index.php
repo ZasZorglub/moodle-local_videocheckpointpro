@@ -33,6 +33,7 @@ use local_videocheckpointpro\local\report;
 $courseid = required_param('courseid', PARAM_INT);
 $cmid = optional_param('cmid', 0, PARAM_INT);
 $groupid = optional_param('groupid', -1, PARAM_INT);
+$page = optional_param('page', 0, PARAM_INT);
 $download = optional_param('download', '', PARAM_ALPHA);
 $course = get_course($courseid);
 require_login($course);
@@ -74,7 +75,9 @@ if (!in_array($state, ['trial', 'paid'], true)) {
 if (in_array($download, ['learners', 'checkpoints'], true)) {
     require_sesskey();
 }
-[$learners, $checks] = report::data($cm, $groupid);
+$perpage = 50;
+[$learners, $checks, $learnercount] = report::data($cm, $groupid, max(0, $page), $download === 'learners' ? 0 : $perpage);
+$page = min(max(0, $page), max(0, (int)ceil($learnercount / $perpage) - 1));
 
 $columns = [
     'learners' => array_map(fn($key) => get_string($key, $component), ['learner', 'watched', 'status']),
@@ -141,11 +144,18 @@ foreach (['learners' => ['learnerreport', 'exportcsv'], 'checkpoints' => ['check
     }
     $csvurl = new moodle_url($groupurl, ['groupid' => $groupid, 'download' => $key, 'sesskey' => sesskey()]);
     echo $OUTPUT->single_button($csvurl, get_string($labels[1], $component), 'post');
+    if ($key === 'learners') {
+        $pagingurl = new moodle_url($groupurl, ['groupid' => $groupid]);
+        echo $OUTPUT->paging_bar($learnercount, $page, $perpage, $pagingurl);
+    }
     $table = new html_table();
     $table->head = $columns[$key];
     foreach ($rows[$key] as $row) {
         $table->data[] = array_map(static fn($value) => s((string)$value), $row);
     }
     echo html_writer::div(html_writer::table($table), 'table-responsive');
+    if ($key === 'learners') {
+        echo $OUTPUT->paging_bar($learnercount, $page, $perpage, $pagingurl);
+    }
 }
 echo $OUTPUT->footer();

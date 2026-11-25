@@ -73,15 +73,23 @@ final class report {
      *
      * @param \cm_info $cm Activity module
      * @param int $groupid Validated group ID
-     * @return array Learner rows and checkpoint rows
+     * @param int $page Zero-based participant page
+     * @param int $perpage Page size, zero exports all participants
+     * @return array Learner rows, checkpoint rows and eligible participant count
      */
-    public static function data(\cm_info $cm, int $groupid): array {
+    public static function data(\cm_info $cm, int $groupid, int $page = 0, int $perpage = 50): array {
         global $DB;
 
         require_capability('mod/videocheckpoint:viewreports', $cm->context);
         self::group_selection($cm, $groupid);
-        $users = get_enrolled_users($cm->context, 'moodle/course:isincompletionreports', $groupid, 'u.*', null, 0, 0, true);
+        $users = get_enrolled_users($cm->context, 'moodle/course:isincompletionreports', $groupid,
+            'u.id, u.firstname, u.lastname, u.firstnamephonetic, u.lastnamephonetic, u.middlename, u.alternatename',
+            'u.lastname, u.firstname, u.id', 0, 0, true);
         $users = (new \core_availability\info_module($cm))->filter_user_list($users);
+        // Filter availability before counting or paging; checkpoint statistics use the whole cohort.
+        $total = count($users);
+        $page = $perpage > 0 ? min(max(0, $page), max(0, (int)ceil($total / $perpage) - 1)) : 0;
+        $pageusers = $perpage > 0 ? array_slice($users, $page * $perpage, $perpage, true) : $users;
         $progress = [];
         $completions = [];
         $completion = new \completion_info($cm->get_course());
@@ -147,7 +155,7 @@ final class report {
         }
 
         $learners = [];
-        foreach ($users as $user) {
+        foreach ($pageusers as $user) {
             $state = $completions[$user->id]->completionstate ?? COMPLETION_INCOMPLETE;
             $status = match ((int)$state) {
                 COMPLETION_COMPLETE, COMPLETION_COMPLETE_PASS => 'complete',
@@ -156,6 +164,6 @@ final class report {
             };
             $learners[] = [fullname($user), (int)($progress[$user->id]->percent ?? 0), $status];
         }
-        return [$learners, $checks];
+        return [$learners, $checks, $total];
     }
 }

@@ -103,6 +103,16 @@ final class report_test extends \advanced_testcase {
         $this->assertSame(1, $stats[$cueid]['respondents']);
         $this->assertSame(0, $stats[$cueid]['firstcorrect']);
         $this->assertSame([0 => 1], $stats[$cueid]['wrong']);
+        [$firstpage, $firststats, $total] = report::data($cm, $selected, 0, 1);
+        [$secondpage, $secondstats] = report::data($cm, $selected, 1, 1);
+        $this->assertSame(2, $total);
+        $this->assertCount(1, $firstpage);
+        $this->assertCount(1, $secondpage);
+        $this->assertNotSame($firstpage, $secondpage);
+        $this->assertEquals($stats, $firststats);
+        $this->assertEquals($stats, $secondstats);
+        [$export] = report::data($cm, $selected, 99, 0);
+        $this->assertSame($rows, $export);
         $this->expectException(\moodle_exception::class);
         report::data($cm, $other->id);
     }
