@@ -7,7 +7,7 @@ An active Pro licence also lets teachers generate checkpoint drafts from a trans
 ## Requirements
 
 - Moodle 5.2 or 5.3.
-- Video Checkpoint 1.0.0-beta.3 (build 2026102400) or later.
+- Video Checkpoint 1.0.0-beta.4 (build 2026121100) or later.
 - PHP OpenSSL extension enabled.
 
 ## Installation and activation

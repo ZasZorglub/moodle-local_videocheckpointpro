@@ -91,10 +91,23 @@ $checkpoints = [];
 foreach ($checks as $check) {
     $cue = $check['cue'];
     $options = json_decode($cue->optionsjson, true) ?: [];
+    if (($cue->questiontype ?? 'single') === 'boolean') {
+        $options = [get_string('true', 'quiz'), get_string('false', 'quiz')];
+    }
     arsort($check['wrong'], SORT_NUMERIC);
     $wrong = [];
     foreach ($check['wrong'] as $choice => $count) {
-        $wrong[] = trim(strip_tags((string)($options[$choice] ?? ($choice + 1)))) . ' (' . $count . ')';
+        $labels = [];
+        if (($cue->questiontype ?? 'single') === 'multiple') {
+            foreach ($options as $optionid => $option) {
+                if ($choice & (1 << $optionid)) {
+                    $labels[] = $option;
+                }
+            }
+        } else {
+            $labels[] = $options[$choice] ?? ($choice + 1);
+        }
+        $wrong[] = trim(strip_tags(implode(' + ', $labels))) . ' (' . $count . ')';
     }
     $time = sprintf('%d:%02d', intdiv((int)$cue->timeposition, 60), $cue->timeposition % 60);
     $checkpoints[] = [
