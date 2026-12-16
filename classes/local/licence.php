@@ -28,6 +28,12 @@ namespace local_videocheckpointpro\local;
  * Verifies offline licences. Only a signed claim can enable Pro.
  */
 final class licence {
+    /** Check paid or trial access for new advanced checkpoints. */
+    public static function allows_advanced_questions(): bool {
+        $claims = self::current_claims();
+        return in_array(self::state($claims, time(), $claims ? plans::count_users() : 0), ['paid', 'trial'], true);
+    }
+
     /**
      * Derives a stable ID from the site's configured base URL.
      *
@@ -58,6 +64,10 @@ final class licence {
      */
     public static function public_key(): string {
         global $CFG;
+        // PHPUnit uses ephemeral keys even when testing the exact distribution ZIP.
+        if (defined('PHPUNIT_TEST') && PHPUNIT_TEST && isset($CFG->local_videocheckpointpro_publickey)) {
+            return trim((string) $CFG->local_videocheckpointpro_publickey);
+        }
         $path = __DIR__ . '/../../public-key.pem';
         if (is_readable($path)) {
             return trim((string) file_get_contents($path));

@@ -25,9 +25,9 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_videocheckpointpro';
-$plugin->version = 2026121100;
+$plugin->version = 2026121600;
 $plugin->requires = 2026041000;
 $plugin->supported = [502, 503];
 $plugin->maturity = MATURITY_STABLE;
 $plugin->release = '1.1.0';
-$plugin->dependencies = ['mod_videocheckpoint' => 2026121100];
+$plugin->dependencies = ['mod_videocheckpoint' => 2026121600];

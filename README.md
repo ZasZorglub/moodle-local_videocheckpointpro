@@ -1,13 +1,13 @@
 # Video Checkpoint Pro
 
-Video Checkpoint Pro adds instructor reports to the Video Checkpoint activity for Moodle. It shows participant video progress and checkpoint answer statistics, with filters for activity and group and CSV export.
+Video Checkpoint Pro enables teachers to create true/false and multiple-correct checkpoints. Existing checkpoints remain playable after expiry. Video Checkpoint Pro adds instructor reports to the Video Checkpoint activity for Moodle. It shows participant video progress and checkpoint answer statistics, with filters for activity and group and CSV export.
 
 An active Pro licence also lets teachers generate checkpoint drafts from a transcript via Moodle's configured AI provider. The provider receives the transcript and instructions. Teachers review and publish the drafts from **Manage checkpoints** in the activity.
 
 ## Requirements
 
 - Moodle 5.2 or 5.3.
-- Video Checkpoint 1.0.0-beta.4 (build 2026121100) or later.
+- Video Checkpoint 1.0.0 (build 2026121600) or later.
 - PHP OpenSSL extension enabled.
 
 ## Installation and activation

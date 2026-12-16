@@ -30,9 +30,7 @@ final class checkpoint_ai {
      * @return bool
      */
     public static function is_enabled(): bool {
-        $claims = licence::current_claims();
-        $state = licence::state($claims, time(), $claims ? plans::count_users() : 0);
-        return in_array($state, ['paid', 'trial'], true);
+        return licence::allows_advanced_questions();
     }
 
     /**

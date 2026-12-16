@@ -29,9 +29,8 @@ use local_videocheckpointpro\local\report;
 
 /**
  * Exercises group scoping and first-attempt aggregation on real Moodle records.
- *
- * @covers \local_videocheckpointpro\local\report
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(report::class)]
 final class report_test extends \advanced_testcase {
     /** Tests the group, participant and first-attempt boundaries. */
     public function test_report_limits_rows_and_answers_to_the_selected_group(): void {
