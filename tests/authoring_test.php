@@ -8,12 +8,11 @@
 //
 // Moodle is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
 //
 // You should have received a copy of the GNU General Public License
-// along with Moodle. If not, see <https://www.gnu.org/licenses/>.
-
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
  * Test advanced checkpoint access with ephemeral, site-bound licences.
@@ -28,10 +27,14 @@ namespace local_videocheckpointpro;
 use local_videocheckpointpro\local\licence;
 use mod_videocheckpoint\local\question_access;
 
-/** Test the entitlement shared by the editor and AI. */
+/**
+ * Test the entitlement shared by the editor and AI.
+ */
 #[\PHPUnit\Framework\Attributes\CoversClass(licence::class)]
 final class authoring_test extends \advanced_testcase {
-    /** Test paid, trial and expired credentials without contacting an AI provider. */
+    /**
+     * Test paid, trial and expired credentials without contacting an AI provider.
+     */
     public function test_advanced_access(): void {
         global $CFG;
         $this->resetAfterTest();

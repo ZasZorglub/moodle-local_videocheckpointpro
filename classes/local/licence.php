@@ -8,11 +8,11 @@
 //
 // Moodle is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
 //
 // You should have received a copy of the GNU General Public License
-// along with Moodle. If not, see <https://www.gnu.org/licenses/>.
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
  * Site-bound entitlement verification.
@@ -28,7 +28,9 @@ namespace local_videocheckpointpro\local;
  * Verifies offline licences. Only a signed claim can enable Pro.
  */
 final class licence {
-    /** Check paid or trial access for new advanced checkpoints. */
+    /**
+     * Check paid or trial access for new advanced checkpoints.
+     */
     public static function allows_advanced_questions(): bool {
         $claims = self::current_claims();
         return in_array(self::state($claims, time(), $claims ? plans::count_users() : 0), ['paid', 'trial'], true);
@@ -53,8 +55,11 @@ final class licence {
     public static function trial_end(int $start): int {
         $date = (new \DateTimeImmutable('@' . $start))->setTimezone(new \DateTimeZone('UTC'));
         $month = $date->modify('first day of this month')->modify('+3 months');
-        return $month->setDate((int) $month->format('Y'), (int) $month->format('n'),
-            min((int) $date->format('j'), (int) $month->format('t')))->getTimestamp();
+        return $month->setDate(
+            (int) $month->format('Y'),
+            (int) $month->format('n'),
+            min((int) $date->format('j'), (int) $month->format('t'))
+        )->getTimestamp();
     }
 
     /**
@@ -108,19 +113,23 @@ final class licence {
         $payload = base64_decode($parts[0], true);
         $signature = base64_decode($parts[1], true);
         $publickey = openssl_pkey_get_public($key);
-        if ($payload === false || $signature === false || $publickey === false
-                || openssl_verify($payload, $signature, $publickey, OPENSSL_ALGO_SHA256) !== 1) {
+        if (
+            $payload === false || $signature === false || $publickey === false
+                || openssl_verify($payload, $signature, $publickey, OPENSSL_ALGO_SHA256) !== 1
+        ) {
             return null;
         }
         $claims = json_decode($payload, true, 8);
-        if (!is_array($claims) || ($claims['version'] ?? null) !== 1
+        if (
+            !is_array($claims) || ($claims['version'] ?? null) !== 1
                 || ($claims['product'] ?? null) !== 'local_videocheckpointpro'
                 || ($claims['site'] ?? null) !== $site
                 || !is_string($claims['plan'] ?? null)
                 || !array_key_exists($claims['plan'], plans::CATALOGUE)
                 || !is_int($claims['start'] ?? null) || $claims['start'] < 0
                 || !is_int($claims['end'] ?? null) || $claims['end'] <= $claims['start']
-                || !in_array($claims['type'] ?? null, ['trial', 'paid'], true)) {
+                || !in_array($claims['type'] ?? null, ['trial', 'paid'], true)
+        ) {
             return null;
         }
         if ($claims['type'] === 'trial' && $claims['end'] !== self::trial_end($claims['start'])) {

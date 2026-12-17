@@ -8,11 +8,11 @@
 //
 // Moodle is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
 //
 // You should have received a copy of the GNU General Public License
-// along with Moodle. If not, see <https://www.gnu.org/licenses/>.
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
  * Command-line issuer for Video Checkpoint Pro licences.
@@ -22,6 +22,7 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+// phpcs:ignore moodle.Files.MoodleInternal -- Standalone tool guarded before Moodle bootstrap.
 if (PHP_SAPI !== 'cli') {
     http_response_code(404);
     exit;
@@ -61,9 +62,11 @@ function videocheckpointpro_issuer_order(string $path): array {
     $reference = $order['reference'] ?? null;
     $plan = $order['plan'] ?? null;
     $interval = $order['interval'] ?? null;
-    if (!is_string($reference) || !preg_match('/^[a-zA-Z0-9_-]{1,128}$/D', $reference)
+    if (
+        !is_string($reference) || !preg_match('/^[a-zA-Z0-9_-]{1,128}$/D', $reference)
             || !is_string($plan) || !is_string($interval) || !in_array($interval, ['monthly', 'yearly'], true)
-            || ($order['status'] ?? null) !== 'paid' || ($order['currency'] ?? null) !== 'USD') {
+            || ($order['status'] ?? null) !== 'paid' || ($order['currency'] ?? null) !== 'USD'
+    ) {
         throw new InvalidArgumentException('Use a verified paid Marketplace order with a stable reference and USD pricing.');
     }
     $price = plans::CATALOGUE[$plan][$interval] ?? null;
@@ -117,8 +120,10 @@ try {
         throw new InvalidArgumentException($usage);
     }
     [, $keypath, $registry] = $argv;
-    if (!is_dir($registry) || !is_file($keypath) || !is_readable($keypath)
-            || (fileperms($registry) & 0077) || (fileperms($keypath) & 0077)) {
+    if (
+        !is_dir($registry) || !is_file($keypath) || !is_readable($keypath)
+            || (fileperms($registry) & 0077) || (fileperms($keypath) & 0077)
+    ) {
         throw new RuntimeException('Use an existing private registry directory and private PEM, both with owner-only permissions.');
     }
     $order = $paid ? videocheckpointpro_issuer_order($argv[4]) : null;
@@ -154,8 +159,10 @@ try {
     $payload = json_encode($claims, JSON_THROW_ON_ERROR);
     $key = openssl_pkey_get_private(file_get_contents($keypath), (string) getenv('VCPRO_KEY_PASSPHRASE'));
     $details = $key ? openssl_pkey_get_details($key) : false;
-    if (!$details || $details['type'] !== OPENSSL_KEYTYPE_RSA || $details['bits'] < 2048
-            || !openssl_sign($payload, $signature, $key, OPENSSL_ALGO_SHA256)) {
+    if (
+        !$details || $details['type'] !== OPENSSL_KEYTYPE_RSA || $details['bits'] < 2048
+            || !openssl_sign($payload, $signature, $key, OPENSSL_ALGO_SHA256)
+    ) {
         throw new RuntimeException('Unable to sign. Use an RSA private key of at least 2048 bits and its passphrase.');
     }
     $token = base64_encode($payload) . '.' . base64_encode($signature);

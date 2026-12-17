@@ -8,11 +8,11 @@
 //
 // Moodle is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
 //
 // You should have received a copy of the GNU General Public License
-// along with Moodle. If not, see <https://www.gnu.org/licenses/>.
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
  * Canonical Video Checkpoint Pro plan catalogue.
@@ -28,7 +28,9 @@ namespace local_videocheckpointpro\local;
  * Published pilot prices in whole USD and total user limits per site.
  */
 final class plans {
-    /** @var array Plan label key, inclusive limit, monthly and yearly price. */
+    /**
+     * @var array Plan label key, inclusive limit, monthly and yearly price.
+     */
     public const CATALOGUE = [
         'starter' => ['limit' => 2000, 'monthly' => 10, 'yearly' => 100],
         'growth' => ['limit' => 10000, 'monthly' => 25, 'yearly' => 250],

@@ -8,12 +8,11 @@
 //
 // Moodle is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
 //
 // You should have received a copy of the GNU General Public License
-// along with Moodle. If not, see <https://www.gnu.org/licenses/>.
-
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
  * Course report and CSV download.
@@ -81,7 +80,10 @@ $page = min(max(0, $page), max(0, (int)ceil($learnercount / $perpage) - 1));
 
 $columns = [
     'learners' => array_map(fn($key) => get_string($key, $component), ['learner', 'watched', 'status']),
-    'checkpoints' => array_map(fn($key) => get_string($key, $component), ['checkpoint', 'respondents', 'firstcorrect', 'wrongchoices']),
+    'checkpoints' => array_map(
+        fn($key) => get_string($key, $component),
+        ['checkpoint', 'respondents', 'firstcorrect', 'wrongchoices']
+    ),
 ];
 foreach ($learners as &$learner) {
     $learner[2] = get_string($learner[2], $component);
@@ -119,13 +121,18 @@ foreach ($checks as $check) {
 }
 $rows = compact('learners', 'checkpoints');
 if (isset($rows[$download])) {
-    \core\dataformat::download_data('video-checkpoint-' . $download . '-' . $cm->id, 'csv', $columns[$download], $rows[$download],
-        static function(array $row): array {
-            return array_map(static function($value) {
+    \core\dataformat::download_data(
+        'video-checkpoint-' . $download . '-' . $cm->id,
+        'csv',
+        $columns[$download],
+        $rows[$download],
+        static function (array $row): array {
+            return array_map(static function ($value) {
                 // Protect spreadsheet users from formula interpretation of teacher or learner text.
                 return is_string($value) && preg_match('/^(?:\s*[=+@-]|[\t\r\n])/u', $value) ? "'" . $value : $value;
             }, $row);
-        });
+        }
+    );
     exit;
 }
 
@@ -146,7 +153,11 @@ if (count($groups) > 1) {
     echo $OUTPUT->render($groupselect);
 }
 
-foreach (['learners' => ['learnerreport', 'exportcsv'], 'checkpoints' => ['checkpointreport', 'exportcheckpoints']] as $key => $labels) {
+$reports = [
+    'learners' => ['learnerreport', 'exportcsv'],
+    'checkpoints' => ['checkpointreport', 'exportcheckpoints'],
+];
+foreach ($reports as $key => $labels) {
     echo $OUTPUT->heading(get_string($labels[0], $component), 3);
     if ($key === 'checkpoints') {
         echo html_writer::tag('p', get_string('analysis_help', $component));

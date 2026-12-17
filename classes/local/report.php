@@ -8,12 +8,11 @@
 //
 // Moodle is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
 //
 // You should have received a copy of the GNU General Public License
-// along with Moodle. If not, see <https://www.gnu.org/licenses/>.
-
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
  * Report scope and aggregation.
@@ -25,7 +24,9 @@
 
 namespace local_videocheckpointpro\local;
 
-/** Reads data from Video Checkpoint for one activity and group. */
+/**
+ * Reads data from Video Checkpoint for one activity and group.
+ */
 final class report {
     /**
      * Finds activities available to the current report viewer.
@@ -34,7 +35,7 @@ final class report {
      * @return array Visible activity modules keyed by activity instance ID
      */
     public static function activities(int $courseid): array {
-        return array_filter(get_fast_modinfo($courseid)->get_instances_of('videocheckpoint'), static function($cm): bool {
+        return array_filter(get_fast_modinfo($courseid)->get_instances_of('videocheckpoint'), static function ($cm): bool {
             return $cm->uservisible && has_capability('mod/videocheckpoint:viewreports', $cm->context);
         });
     }
@@ -82,9 +83,16 @@ final class report {
 
         require_capability('mod/videocheckpoint:viewreports', $cm->context);
         self::group_selection($cm, $groupid);
-        $users = get_enrolled_users($cm->context, 'moodle/course:isincompletionreports', $groupid,
+        $users = get_enrolled_users(
+            $cm->context,
+            'moodle/course:isincompletionreports',
+            $groupid,
             'u.id, u.firstname, u.lastname, u.firstnamephonetic, u.lastnamephonetic, u.middlename, u.alternatename',
-            'u.lastname, u.firstname, u.id', 0, 0, true);
+            'u.lastname, u.firstname, u.id',
+            0,
+            0,
+            true
+        );
         $users = (new \core_availability\info_module($cm))->filter_user_list($users);
         // Filter availability before counting or paging; checkpoint statistics use the whole cohort.
         $total = count($users);
@@ -95,10 +103,12 @@ final class report {
         $completion = new \completion_info($cm->get_course());
         $enabled = $completion->is_enabled($cm);
         $checks = [];
-        foreach ($DB->get_records('videocheckpoint_cues', [
+        foreach (
+            $DB->get_records('videocheckpoint_cues', [
             'videocheckpointid' => $cm->instance,
             'status' => 'published',
-        ], 'timeposition, id') as $cue) {
+            ], 'timeposition, id') as $cue
+        ) {
             $checks[$cue->id] = [
                 'cue' => $cue,
                 'respondents' => 0,

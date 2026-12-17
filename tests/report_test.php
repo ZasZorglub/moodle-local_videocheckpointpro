@@ -8,12 +8,11 @@
 //
 // Moodle is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
 //
 // You should have received a copy of the GNU General Public License
-// along with Moodle. If not, see <https://www.gnu.org/licenses/>.
-
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
  * Regression tests for Video Checkpoint Pro reports.
@@ -32,7 +31,9 @@ use local_videocheckpointpro\local\report;
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(report::class)]
 final class report_test extends \advanced_testcase {
-    /** Tests the group, participant and first-attempt boundaries. */
+    /**
+     * Tests the group, participant and first-attempt boundaries.
+     */
     public function test_report_limits_rows_and_answers_to_the_selected_group(): void {
         global $CFG, $DB;
         require_once($CFG->libdir . '/completionlib.php');
@@ -42,7 +43,9 @@ final class report_test extends \advanced_testcase {
         $gen = $this->getDataGenerator();
         $course = $gen->create_course(['groupmode' => SEPARATEGROUPS, 'groupmodeforce' => 1]);
         $videogenerator = new class ($gen) extends \testing_module_generator {
-            /** Returns the activity type for the generic Moodle fixture generator. */
+            /**
+             * Returns the activity type for the generic Moodle fixture generator.
+             */
             public function get_modulename(): string {
                 return 'videocheckpoint';
             }
